@@ -1,0 +1,13 @@
+{
+  "name": "gongyizhan-observer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "公益站觀測：每 15 分鐘檢查 AI API 公益站的可用性與模型指紋，手機優先面板與 Telegram 警示。",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "lmfpd-sdk": "^0.4.0"
+  }
+}

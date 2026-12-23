@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>說明 · 公益站觀測</title>
+<meta name="theme-color" content="#F5F5F2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="help">
+  <header class="help-header">
+    <a class="back" href="/">← 回首頁</a>
+    <h1>Telegram Bot 與警示</h1>
+    <p class="subline">如何設定 Telegram Bot、接收不可用警示，以及警示的行為規則。</p>
+  </header>
+  <main class="help-main">
+    <section class="help-card">
+      <h2>這個服務會做什麼</h2>
+      <p>公益站觀測每 15 分鐘檢查一次你加入的 AI API 公益站（router）。檢查包含可用性與模型實測（指紋測試），結果顯示在面板上。當站台連續兩次檢查失敗，會標記為「不可用（未確認）」，並透過 Telegram 推送警示。</p>
+    </section>
+
+    <section class="help-card">
+      <h2>警示會在什麼時候推送？</h2>
+      <ul class="help-list">
+        <li>站台連續 <b>2 次</b>檢查失敗 → 標記「不可用（未確認）」，推送 Telegram 訊息並附「確認不可用」按鈕，同時面板顯示警示卡片。</li>
+        <li>你按下「確認不可用」（面板或 Telegram 按鈕）→ 狀態變成「不可用（已確認）」，<b>之後不再通知</b>，但面板仍顯示不可用。</li>
+        <li>先前不可用的站台在檢查時恢復 → 執行指紋測試，通過的模型才列為可用，面板顯示一則「XXX 已於 HH:MM 可用」公告（不需確認），並推送 Telegram 訊息。</li>
+      </ul>
+    </section>
+
+    <section class="help-card">
+      <h2>設定 Telegram Bot（5 步）</h2>
+      <ol class="help-list num">
+        <li>
+          <b>建立 Bot。</b>在 Telegram 搜尋 <span class="mono">@BotFather</span>，傳送 <span class="mono">/newbot</span>，依指示取名。BotFather 會回覆一組 <b>Bot Token</b>（形如 <span class="mono">123456:ABC-DEF…</span>）。
+        </li>
+        <li>
+          <b>先儲存 Token。</b>面板右下角按「設定」，把 Bot Token 貼入「Telegram Bot Token」，Chat ID 先留空，按「儲存」。<br>
+          這一步很重要：服務要先拿到 Token，才會開始接收 Telegram 訊息；Chat ID 空白時，Bot 收到你的訊息會回覆你的 Chat ID。
+        </li>
+        <li>
+          <b>取得 Chat ID。</b>確認服務正在執行（終端機有 <span class="mono">公益站觀測 started</span>），在 Telegram 打開你剛建立的 Bot，傳任意一則訊息（例如 <span class="mono">hi</span>）。Bot 會回覆 <span class="mono">Chat ID：123456789</span>。<br>
+          若 Bot 沒回應：確認 Token 已儲存且正確（含冒號）、服務正在執行、網路可連 <span class="mono">api.telegram.org</span>，再傳一則訊息。
+        </li>
+        <li>
+          <b>填入 Chat ID。</b>回到面板「設定」，把剛取得的數字貼入「Chat ID」，按「儲存」。
+        </li>
+        <li>
+          <b>測試。</b>在設定視窗按「立即檢查全部」，或等待下一次自動檢查。當有站台不可用時，Bot 會推送訊息。
+        </li>
+      </ol>
+    </section>
+
+    <section class="help-card">
+      <h2>Token 與 Chat ID 的提示</h2>
+      <ul class="help-list">
+        <li>Token 與 Chat ID 儲存在本機 <span class="mono">data/state.json</span>，Token 以寫入方式處理，面板只顯示「已儲存」，不會回顯原始值。</li>
+        <li>清除 Token：設定視窗按「清除 Bot Token」。</li>
+        <li>單一使用者：一個 Bot 對應一個 Chat ID。若要推送到群組，把 Bot 加入群組並用群組的 Chat ID（通常為負數）。</li>
+        <li>請勿分享 Token。若外洩，請在 @BotFather 執行 <span class="mono">/revoke</span> 重新取得。</li>
+      </ul>
+    </section>
+
+    <section class="help-card">
+      <h2>警示訊息格式</h2>
+      <ul class="help-list">
+        <li>不可用警示：<span class="mono">「站台名稱」不可用（原因）</span>，附「確認不可用」inline 按鈕。</li>
+        <li>恢復公告：<span class="mono">站台名稱 已於 HH:MM 可用</span>（無按鈕）。</li>
+        <li>按下 inline 按鈕後，按鈕會從訊息移除，避免重複確認。</li>
+      </ul>
+    </section>
+
+    <section class="help-card">
+      <h2>常見問題</h2>
+      <dl class="help-faq">
+        <dt>Bot 沒回覆 Chat ID？</dt>
+        <dd>先確認 Token 已儲存，再傳一則訊息給 Bot。若仍無回應，檢查 Token 是否完整（含冒號），並確認網路可連線到 api.telegram.org。</dd>
+        <dt>有設定但收不到警示？</dt>
+        <dd>確認 Chat ID 正確、Bot 未被封鎖、站台確實連續兩次失敗（面板會顯示「不可用（未確認）」）。也可按「立即檢查全部」手動觸發。</dd>
+        <dt>警示重複出現？</dt>
+        <dd>未確認狀態下每次 sweep 都會再推一次。按下「確認不可用」即可停止通知。</dd>
+        <dt>示範資料會推送嗎？</dt>
+        <dd>不會。示範資料不會連網，也不會觸發 Telegram 警示。</dd>
+      </dl>
+    </section>
+
+    <section class="help-card">
+      <h2>相關連結</h2>
+      <p><a class="linkbtn" href="https://core.telegram.org/bots" target="_blank" rel="noopener">Telegram Bot API 文件</a></p>
+      <p><a class="linkbtn" href="https://t.me/BotFather" target="_blank" rel="noopener">開啟 @BotFather</a></p>
+    </section>
+  </main>
+  <footer>
+    <a class="linkbtn" href="/">返回面板</a>
+  </footer>
+</div>
+</body>
+</html>

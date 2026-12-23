@@ -1,0 +1,69 @@
+{
+  "title": "挑選公益站觀測面板的視覺方向（手機優先）",
+  "question": "這一輪全部往簡約、手機優先走。挑一個方向，或按重骰再看一輪。",
+  "seed": "seed:347e58fdf4fd2f9f",
+  "steer": true,
+  "reroll": true,
+  "buildPath": { "value": "code", "toggle": true },
+  "canon": true,
+  "options": [
+    {
+      "id": "grounded-spec-label",
+      "kind": "grounded",
+      "label": "規格標籤",
+      "kicker": "簡約・手機優先",
+      "lineage": "生活雜貨的規格標與紙質吊牌",
+      "thesis": "每個站台是一張規格標：站名、格式、模型與延遲排成兩欄小字，警示只用一枚磚紅印。",
+      "palette": ["#F4F1EA", "#211F1B", "#A33B2B", "#3C6E54", "#D9D3C4"],
+      "materials": ["未塗佈紙", "單色小字印刷", "磚紅印"],
+      "viewport": "手機第一屏：頂列是站名與 24 小時時鐘；磚紅警示塊與全寬「確認不可用」；選中站台以規格表列出模型與延遲。",
+      "risk": "克制到幾乎沒有裝飾，站台一多容易讀成同一片米色；層級全靠規格欄位與狀態字撐住。",
+      "htmlFrame": "390x844",
+      "html": ".impeccable/mocks/decision/grounded-spec-label.html",
+      "comp": ".impeccable/mocks/decision/grounded-spec-label.webp"
+    },
+    {
+      "id": "grounded-contacts",
+      "kind": "grounded",
+      "label": "通訊錄",
+      "kicker": "簡約・手機優先",
+      "lineage": "手機通訊錄的分組清單與字首色幣",
+      "thesis": "每個站台是一位聯絡人：字首色幣就是狀態，清單先列需要處理的站台。",
+      "palette": ["#F5F5F2", "#17181A", "#1F7A4D", "#C33B2B", "#1F5FBF"],
+      "materials": ["系統清單", "圓形色幣", "圓角卡片"],
+      "viewport": "手機第一屏：大標「公益站」與新增鈕；「需要處理」分組放大警示卡與「確認不可用」；站台分組以字首色幣列隊，選中站台展開模型列。",
+      "risk": "最熟悉也最接近一般清單；辨識度全靠色幣與分組紀律。",
+      "htmlFrame": "390x844",
+      "html": ".impeccable/mocks/decision/grounded-contacts.html",
+      "comp": ".impeccable/mocks/decision/grounded-contacts.webp"
+    },
+    {
+      "id": "grounded-platform-board",
+      "kind": "grounded",
+      "label": "月台發車標",
+      "kicker": "簡約・手機優先",
+      "lineage": "日本車站月台的行先表示器",
+      "thesis": "深墨面板上每站一列：左側路線色條代表狀態，大字站名與等寬時鐘像月台看板。",
+      "palette": ["#0F1E26", "#F2EFE6", "#35B27A", "#E0A030", "#E25444"],
+      "materials": ["深色琺瑯板", "路線色條", "等寬數字"],
+      "viewport": "手機第一屏：面板頂端是站名與大字時鐘；紅框警示卡配全寬「確認不可用」；每站一列色條、站名、狀態字，選中站台的模型列在下方。",
+      "risk": "深色面板在戶外陽光下反光；簡潔的色條語言要配文字狀態才不會讀錯。",
+      "htmlFrame": "390x844",
+      "html": ".impeccable/mocks/decision/grounded-platform-board.html",
+      "comp": ".impeccable/mocks/decision/grounded-platform-board.webp"
+    }
+  ],
+  "canonCard": {
+    "id": "canon-mobile",
+    "kind": "canon",
+    "label": "業界標準做法",
+    "thesis": "白底、統計卡、圓角徽章與底部分頁：對齊 UptimeRobot、Better Stack 與 statuspage 的手機版監控後台。",
+    "palette": ["#FFFFFF", "#111827", "#2563EB", "#16A34A", "#DC2626"],
+    "materials": ["卡片", "圓角徽章", "底部分頁"],
+    "viewport": "手機第一屏：標題列、兩格統計卡、紅色警示卡與「確認不可用」、站台卡片清單、底部分頁。",
+    "risk": "和既有監控服務長得一樣，差別只在細節做工。",
+    "htmlFrame": "390x844",
+    "html": ".impeccable/mocks/decision/canon-mobile.html",
+    "comp": ".impeccable/mocks/decision/canon-mobile.webp"
+  }
+}

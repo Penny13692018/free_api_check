@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>公益站觀測</title>
+<meta name="theme-color" content="#F5F5F2">
+<meta name="description" content="公益站（AI API router）可用性與模型實測面板">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>公益站觀測</h1>
+    <button type="button" class="add" id="addBtn">
+      <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v10M1 6h10" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>
+      新增
+    </button>
+  </header>
+  <p class="subline" id="subline"></p>
+  <main id="main" aria-live="polite"></main>
+  <footer id="footer"></footer>
+</div>
+
+<dialog id="siteDialog" aria-labelledby="siteDialogTitle">
+  <form class="sheet" id="siteForm" novalidate>
+    <h2 id="siteDialogTitle">新增站台</h2>
+    <label class="field"><span>名稱</span>
+      <input id="f-name" name="name" type="text" maxlength="40" autocomplete="off" placeholder="例如：極光公益站">
+    </label>
+    <label class="field"><span>Base URL</span>
+      <input id="f-url" name="baseUrl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://example.com/v1">
+    </label>
+    <label class="field"><span>API 格式</span>
+      <select id="f-format" name="format">
+        <option value="openai-compatible">OpenAI Compatible</option>
+        <option value="openai-responses">OpenAI Responses</option>
+        <option value="anthropic-messages">Anthropic Messages</option>
+      </select>
+    </label>
+    <label class="field"><span>API Key</span>
+      <input id="f-key" name="apiKey" type="password" autocomplete="new-password" spellcheck="false" placeholder="貼上 API Key（可留空）">
+    </label>
+    <label class="field"><span>模型（選填，留空自動讀取 /models，以逗號分隔）</span>
+      <input id="f-models" name="models" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例如：gpt-5.2-codex, claude-sonnet-5.5">
+    </label>
+    <label class="field"><span>深度指紋（dubias）</span>
+      <span class="check-row"><input id="f-dubias" type="checkbox"> 站台恢復時執行 dubias 深度指紋</span>
+    </label>
+    <p class="form-error" id="f-error" role="alert"></p>
+    <div class="sheet-actions">
+      <button type="button" class="ghost" id="siteCancel">取消</button>
+      <button type="submit" class="primary" id="siteSave">儲存</button>
+    </div>
+    <button type="button" class="danger-link" id="siteDelete" hidden>刪除站台</button>
+  </form>
+</dialog>
+
+<dialog id="settingsDialog" aria-labelledby="settingsTitle">
+  <form class="sheet" id="settingsForm" novalidate>
+    <h2 id="settingsTitle">設定</h2>
+    <label class="field"><span>Telegram Bot Token</span>
+      <input id="s-token" type="password" autocomplete="off" spellcheck="false" placeholder="貼上 Bot Token">
+    </label>
+    <label class="field"><span>Chat ID</span>
+      <input id="s-chat" type="text" inputmode="numeric" autocomplete="off" placeholder="例如：123456789">
+    </label>
+    <p class="hint">先儲存 Bot Token（Chat ID 可留空），再在 Telegram 傳任何訊息給 Bot，它會回覆你的 Chat ID。站台不可用時，Bot 會推送訊息並附「確認不可用」按鈕。<a class="linkbtn" href="/help.html" target="_blank" rel="noopener">設定說明</a></p>
+    <p class="form-error" id="s-error" role="alert"></p>
+    <div class="sheet-actions">
+      <button type="button" class="ghost" id="sCancel">取消</button>
+      <button type="submit" class="primary" id="sSave">儲存</button>
+    </div>
+    <button type="button" class="linkbtn block" id="s-clear" hidden>清除 Bot Token</button>
+    <hr class="rule">
+    <button type="button" class="ghost block" id="s-check">立即檢查全部</button>
+    <button type="button" class="ghost block" id="s-demo">載入示範資料</button>
+  </form>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

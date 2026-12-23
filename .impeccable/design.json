@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-22T11:52:00+08:00",
+  "title": "Design System: 公益站觀測",
+  "extensions": {
+    "colorMeta": {
+      "ground": { "role": "neutral", "displayName": "Paper Ground", "canonical": "#f5f5f2", "tonalRamp": ["#1d1d1c", "#353532", "#4d4d49", "#676762", "#85857f", "#a6a6a0", "#c9c9c3", "#f5f5f2"] },
+      "card": { "role": "neutral", "displayName": "Card White", "canonical": "#ffffff", "tonalRamp": ["#1a1a1a", "#333333", "#4d4d4d", "#686868", "#858585", "#a3a3a3", "#c4c4c4", "#ffffff"] },
+      "ink": { "role": "primary", "displayName": "Ink", "canonical": "#17181a", "tonalRamp": ["#17181a", "#2b2c2e", "#424345", "#5b5c5f", "#75767a", "#929396", "#b6b7b9", "#e6e6e7"] },
+      "sub": { "role": "neutral", "displayName": "Secondary Ink", "canonical": "#6b6e72", "tonalRamp": ["#1c1d1e", "#333538", "#4b4d51", "#62656a", "#6b6e72", "#989b9f", "#bfc1c3", "#e9e9e9"] },
+      "hair": { "role": "neutral", "displayName": "Hairline", "canonical": "#e4e4df", "tonalRamp": ["#20201f", "#383835", "#50504c", "#6a6a65", "#85857f", "#a4a49e", "#c6c6c0", "#e4e4df"] },
+      "status-ok": { "role": "status", "displayName": "Usable Green", "canonical": "#1f7a4d", "tonalRamp": ["#0c2316", "#0f3d25", "#155834", "#1a6a41", "#1f7a4d", "#3f9c6d", "#7cc3a0", "#d9efe2"] },
+      "status-down": { "role": "status", "displayName": "Down Red", "canonical": "#c33b2b", "tonalRamp": ["#2b0d09", "#571a13", "#85281d", "#a63224", "#c33b2b", "#dd5f50", "#ec9a90", "#f8deda"] },
+      "status-recovering": { "role": "status", "displayName": "Recovering Amber", "canonical": "#9a5b00", "tonalRamp": ["#281700", "#472900", "#683c00", "#854e00", "#9a5b00", "#c07d1c", "#dbaa5e", "#f3e2c4"] },
+      "status-unknown": { "role": "status", "displayName": "Unknown Grey", "canonical": "#6f7377", "tonalRamp": ["#1e1f20", "#3a3c3e", "#525558", "#686c70", "#6f7377", "#9a9ea2", "#c1c4c6", "#e9eaeb"] },
+      "selected": { "role": "accent", "displayName": "Selection Blue", "canonical": "#1f5fbf", "tonalRamp": ["#08172e", "#0d2a55", "#134182", "#194fa3", "#1f5fbf", "#5286d8", "#94b5e8", "#dbe7f8"] },
+      "notice-bg": { "role": "status", "displayName": "Recovery Tint", "canonical": "#e9f3ed", "tonalRamp": ["#17301f", "#22452f", "#316247", "#3f7a5a", "#4f8e69", "#7fb596", "#a9ceb8", "#e9f3ed"] },
+      "notice-ink": { "role": "status", "displayName": "Recovery Ink", "canonical": "#175c3a", "tonalRamp": ["#0a1f14", "#0d3523", "#11492f", "#155238", "#175c3a", "#2f8a60", "#6fb493", "#d5ecdf"] }
+    },
+    "typographyMeta": {
+      "title": { "displayName": "Page Title", "purpose": "頁首「公益站」，全頁只出現一次。" },
+      "site-name": { "displayName": "Site Name", "purpose": "警示卡與清單列的站台名稱。" },
+      "body": { "displayName": "Body", "purpose": "通知卡文字、表單輸入、空狀態內文。" },
+      "meta": { "displayName": "Meta", "purpose": "站台副行與模型名稱。" },
+      "label": { "displayName": "Label", "purpose": "分組標籤「需要處理」「站台」與欄位標籤。" },
+      "numeric": { "displayName": "Numeric", "purpose": "24 小時制時間、延遲秒數與站台計數。" }
+    },
+    "shadows": [
+      { "name": "selected-ring", "value": "0 0 0 2px #ffffff, 0 0 0 4px #1f5fbf", "purpose": "展開中站台色幣的選取外圈，只用這一處。" }
+    ],
+    "motion": [
+      { "name": "ease-out-quick", "value": "ease-out 0.12s", "purpose": "按鈕按下縮放與背景變化。" },
+      { "name": "ease-out-reveal", "value": "ease-out 0.18s", "purpose": "toast 與 chevron 旋轉。" }
+    ],
+    "breakpoints": [
+      { "name": "phone", "value": "0–719px：單欄全寬，最大 520px 置中" },
+      { "name": "wide", "value": "min-width: 720px：容器與底部面板最大 560px，頁面兩側露出 #efefea" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "全寬紅色「確認不可用」，只在需要處理的警示卡出現。",
+      "html": "<button class=\"ds-btn-danger\">確認不可用</button>",
+      "css": ".ds-btn-danger { display:block; width:100%; height:46px; margin-top:12px; border:0; border-radius:12px; background:#c33b2b; color:#fff; font:500 15px/1 \"Noto Sans TC\", sans-serif; letter-spacing:.06em; cursor:pointer; } .ds-btn-danger:active { transform:scale(.99); } .ds-btn-danger:focus-visible { outline:2px solid #1f5fbf; outline-offset:2px; } .ds-btn-danger:disabled { opacity:.6; }"
+    },
+    {
+      "name": "Primary Dark Button",
+      "kind": "button",
+      "refersTo": "button-dark",
+      "description": "表單儲存與空狀態主要行動，墨黑底白字。",
+      "html": "<button class=\"ds-btn-primary\">儲存</button>",
+      "css": ".ds-btn-primary { height:46px; padding:0 12px; border:0; border-radius:12px; background:#17181a; color:#fff; font:500 15px/1 \"Noto Sans TC\", sans-serif; letter-spacing:.04em; cursor:pointer; } .ds-btn-primary:focus-visible { outline:2px solid #1f5fbf; outline-offset:2px; } .ds-btn-primary:disabled { opacity:.6; }"
+    },
+    {
+      "name": "Add Pill",
+      "kind": "button",
+      "refersTo": "button-add",
+      "description": "頁首右側的黑色膠囊「＋ 新增」。",
+      "html": "<button class=\"ds-btn-add\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M6 1v10M1 6h10\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg>新增</button>",
+      "css": ".ds-btn-add { display:inline-flex; align-items:center; gap:6px; height:40px; padding:0 16px; border:0; border-radius:999px; background:#17181a; color:#fff; font:500 14px/1 \"Noto Sans TC\", sans-serif; letter-spacing:.04em; cursor:pointer; } .ds-btn-add:active { transform:scale(.97); } .ds-btn-add:focus-visible { outline:2px solid #1f5fbf; outline-offset:2px; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "取消與設定面板的次要行動。",
+      "html": "<button class=\"ds-btn-ghost\">取消</button>",
+      "css": ".ds-btn-ghost { height:46px; padding:0 12px; border:1px solid #e4e4df; border-radius:12px; background:#fff; color:#17181a; font:500 15px/1 \"Noto Sans TC\", sans-serif; cursor:pointer; } .ds-btn-ghost:focus-visible { outline:2px solid #1f5fbf; outline-offset:2px; }"
+    },
+    {
+      "name": "Status Coin",
+      "kind": "custom",
+      "refersTo": "status-coin",
+      "description": "圓形字首色幣，底色就是站台狀態。",
+      "html": "<span class=\"ds-coin ds-coin-ok\">極</span>",
+      "css": ".ds-coin { display:inline-flex; align-items:center; justify-content:center; width:46px; height:46px; border-radius:50%; color:#fff; font:500 17px/1 \"Noto Sans TC\", sans-serif; } .ds-coin-ok { background:#1f7a4d; } .ds-coin-down { background:#c33b2b; } .ds-coin-recovering { background:#9a5b00; } .ds-coin-unknown { background:#6f7377; } .ds-coin-selected { box-shadow:0 0 0 2px #fff, 0 0 0 4px #1f5fbf; }"
+    },
+    {
+      "name": "Alert Card",
+      "kind": "card",
+      "refersTo": "alert-card",
+      "description": "白底圓角警示卡：站台列＋全寬確認不可用按鈕。",
+      "html": "<section class=\"ds-alert\"><div class=\"ds-alert-top\"><span class=\"ds-alert-coin\">熊</span><span class=\"ds-alert-who\"><b>熊貓 API</b><span>不可用（未確認）· 14:15 起 · 2 次失敗</span></span></div><button class=\"ds-alert-btn\">確認不可用</button></section>",
+      "css": ".ds-alert { margin:4px 16px 8px; padding:14px; border-radius:16px; background:#fff; } .ds-alert-top { display:flex; align-items:center; gap:12px; } .ds-alert-coin { display:flex; align-items:center; justify-content:center; flex:none; width:46px; height:46px; border-radius:50%; background:#c33b2b; color:#fff; font:500 17px/1 \"Noto Sans TC\", sans-serif; } .ds-alert-who { flex:1; min-width:0; } .ds-alert-who b { display:block; font:500 16.5px/1.25 \"Noto Sans TC\", sans-serif; color:#17181a; } .ds-alert-who span { display:block; margin-top:2px; font:400 12.5px/1.45 \"Noto Sans TC\", sans-serif; color:#6b6e72; } .ds-alert-btn { display:block; width:100%; height:46px; margin-top:12px; border:0; border-radius:12px; background:#c33b2b; color:#fff; font:500 15px/1 \"Noto Sans TC\", sans-serif; letter-spacing:.06em; cursor:pointer; }"
+    },
+    {
+      "name": "Site Row",
+      "kind": "custom",
+      "description": "清單中的站台列，整列可點開模型列。",
+      "html": "<button class=\"ds-row\" aria-expanded=\"true\"><span class=\"ds-row-coin\">極</span><span class=\"ds-row-who\"><b>極光公益站</b><span>可用 · 3 個模型 · 14:30</span></span><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M4 6l4 4 4-4\" fill=\"none\" stroke=\"#b9bbbe\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></button>",
+      "css": ".ds-row { display:flex; align-items:center; gap:12px; width:100%; padding:12px 14px; border:0; background:#fff; text-align:left; cursor:pointer; } .ds-row-coin { display:flex; align-items:center; justify-content:center; flex:none; width:40px; height:40px; border-radius:50%; background:#1f7a4d; color:#fff; font:500 15px/1 \"Noto Sans TC\", sans-serif; } .ds-row-who { flex:1; min-width:0; } .ds-row-who b { display:block; font:500 16px/1.25 \"Noto Sans TC\", sans-serif; color:#17181a; } .ds-row-who span { display:block; margin-top:2px; font:400 12px/1.45 \"Noto Sans TC\", sans-serif; color:#6b6e72; } .ds-row:focus-visible { outline:2px solid #1f5fbf; outline-offset:-2px; }"
+    },
+    {
+      "name": "Recovery Notice",
+      "kind": "card",
+      "description": "恢復通知：綠底卡＋綠點，無需確認。",
+      "html": "<div class=\"ds-notice\" role=\"status\"><span class=\"ds-notice-mark\"></span>極光公益站 已於 14:30 可用</div>",
+      "css": ".ds-notice { display:flex; align-items:center; gap:10px; margin:4px 16px 8px; padding:13px 14px; border-radius:16px; background:#e9f3ed; color:#175c3a; font:500 15px/1.45 \"Noto Sans TC\", sans-serif; } .ds-notice-mark { flex:none; width:10px; height:10px; border-radius:50%; background:#1f7a4d; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "底部面板中的文字、網址與密碼欄位。",
+      "html": "<label class=\"ds-field\"><span>Base URL</span><input class=\"ds-input\" type=\"url\" placeholder=\"https://example.com/v1\"></label>",
+      "css": ".ds-field { display:block; margin-top:14px; } .ds-field span { display:block; margin-bottom:6px; color:#6b6e72; font:500 12px/1.45 \"Noto Sans TC\", sans-serif; letter-spacing:.06em; } .ds-input { width:100%; height:46px; padding:0 12px; border:1px solid #e4e4df; border-radius:12px; background:#fbfbf9; color:#17181a; font:400 15px/1.45 \"Noto Sans TC\", sans-serif; } .ds-input::placeholder { color:#6b6e72; opacity:1; } .ds-input:focus { border-color:#17181a; outline:none; }"
+    },
+    {
+      "name": "Bottom Sheet",
+      "kind": "custom",
+      "refersTo": "sheet",
+      "description": "新增／編輯站台與設定使用的底部面板。",
+      "html": "<div class=\"ds-sheet\"><h2>新增站台</h2><div class=\"ds-sheet-actions\"><button class=\"ds-sheet-ghost\">取消</button><button class=\"ds-sheet-primary\">儲存</button></div></div>",
+      "css": ".ds-sheet { max-height:88dvh; overflow:auto; padding:18px 20px 20px; border-radius:20px 20px 0 0; background:#fff; } .ds-sheet h2 { margin:0; font:700 19px/1.35 \"Noto Sans TC\", sans-serif; color:#17181a; } .ds-sheet-actions { display:flex; gap:10px; margin-top:8px; } .ds-sheet-actions button { flex:1; height:46px; border-radius:12px; font:500 15px/1 \"Noto Sans TC\", sans-serif; letter-spacing:.04em; cursor:pointer; } .ds-sheet-ghost { border:1px solid #e4e4df; background:#fff; color:#17181a; } .ds-sheet-primary { border:0; background:#17181a; color:#fff; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "通訊錄",
+    "overview": "面板是一本站台的聯絡錄：每個站台是一位聯絡人，字首圓形色幣先講狀態，清單把「需要處理」的站台排到最前，其餘按站台分組。它拒絕 uptime 圖表排成的儀表板，也拒絕行銷頁的裝飾；打開的工程師只要一眼知道哪一站、哪個模型現在能用。\n\n色彩克制在灰白紙底與墨黑文字上，顏色只做狀態的工作：綠＝可用、紅＝不可用、琥珀＝恢復中、灰＝未檢查；藍圈只標記展開中的站台。版面是單欄手機優先，390×844 第一屏就包含警示卡與展開的模型列。",
+    "keyCharacteristics": [
+      "站台＝聯絡人：字首色幣、站名、一行狀態副行。",
+      "「需要處理」永遠在「站台」之前，故障只有一枚全寬紅鈕。",
+      "純白圓角清單卡放在 #f5f5f2 灰白底，沒有陰影與漸層。",
+      "24 小時制時間與延遲用等寬數字（tabular）。"
+    ],
+    "rules": [
+      { "name": "The One Job Rule", "body": "顏色只標狀態、選取或連結；不拿來裝飾。", "section": "colors" }
+    ],
+    "dos": [
+      "Do 把「需要處理」分組放在「站台」分組之前。",
+      "Do 在每個狀態字旁保留文字（可用／不可用／恢復中／未檢查），不要只用顏色。",
+      "Do 用 24 小時制 HH:MM 與等寬數字呈現檢查時間與延遲。",
+      "Do 以 46px 高、12px 圓角的主要按鈕承載「確認不可用」。",
+      "Do 在示範資料開啟時於頁尾標示「示範資料」。"
+    ],
+    "donts": [
+      "Don't 加入陰影、漸層或玻璃模糊來製造層次。",
+      "Don't 在標題上方放 eyebrow／kicker。",
+      "Don't 把狀態色用在裝飾或與狀態無關的區塊。",
+      "Don't 用文字或數字去重現已儲存的 API Key（只顯示「已儲存，留空不改」）。"
+    ]
+  }
+}
