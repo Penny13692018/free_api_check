@@ -249,6 +249,7 @@ function openSiteDialog(mode, id) {
   $('#f-key').placeholder = site?.hasKey ? '已儲存，留空不改' : '貼上 API Key（可留空）';
   $('#f-models').value = (site?.modelsConfig || []).join(', ');
   $('#f-dubias').checked = site?.dubiasEnabled !== false;
+  $('#f-idle').value = Math.round((site?.streamIdleMs || 15000) / 1000);
   $('#f-error').textContent = '';
   const del = $('#siteDelete');
   del.hidden = mode !== 'edit';
@@ -272,6 +273,7 @@ $('#siteForm').addEventListener('submit', async (e) => {
     apiKey: $('#f-key').value.trim(),
     models: $('#f-models').value,
     dubiasEnabled: $('#f-dubias').checked,
+    streamIdleMs: Math.round((Number($('#f-idle').value) || 15) * 1000),
   };
   if (!body.name) {
     errEl.textContent = '請填寫站台名稱';

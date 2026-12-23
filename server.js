@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadState, saveState } from './lib/store.js';
-import { FORMATS } from './lib/protocols.js';
+import { FORMATS, DEFAULT_STREAM_IDLE_MS, STREAM_IDLE_MIN_MS, STREAM_IDLE_MAX_MS } from './lib/protocols.js';
 import { runCycle, acknowledge } from './lib/checker.js';
 import { createDemo } from './lib/demo.js';
 import { createTelegram } from './lib/telegram.js';
@@ -116,6 +116,7 @@ function realState() {
       format: s.format,
       hasKey: !!s.apiKey,
       dubiasEnabled: s.dubiasEnabled !== false,
+      streamIdleMs: Number(s.streamIdleMs) > 0 ? Number(s.streamIdleMs) : DEFAULT_STREAM_IDLE_MS,
       modelsConfig: s.modelsConfig || [],
       status: s.status || '未檢查',
       downSince: s.downSince || null,
@@ -215,7 +216,13 @@ function validateSite(body, existing) {
   if (typeof body.apiKey === 'string' && body.apiKey.trim() !== '') apiKey = body.apiKey.trim();
   const modelsConfig = body.models !== undefined ? parseModels(body.models) : existing?.modelsConfig || [];
   const dubiasEnabled = body.dubiasEnabled !== undefined ? !!body.dubiasEnabled : (existing?.dubiasEnabled !== false);
-  return { name, baseUrl, format, apiKey, modelsConfig, dubiasEnabled };
+  const rawIdle = body.streamIdleMs !== undefined
+    ? Number(body.streamIdleMs)
+    : Number(existing?.streamIdleMs ?? DEFAULT_STREAM_IDLE_MS);
+  const streamIdleMs = Number.isFinite(rawIdle) && rawIdle > 0
+    ? Math.min(Math.max(Math.round(rawIdle), STREAM_IDLE_MIN_MS), STREAM_IDLE_MAX_MS)
+    : DEFAULT_STREAM_IDLE_MS;
+  return { name, baseUrl, format, apiKey, modelsConfig, dubiasEnabled, streamIdleMs };
 }
 
 function exitDemo() {
@@ -283,6 +290,7 @@ async function routePost(pathname, query, body, res) {
       apiKey: v.apiKey,
       modelsConfig: v.modelsConfig,
       dubiasEnabled: v.dubiasEnabled !== false,
+      streamIdleMs: v.streamIdleMs,
       status: '未檢查',
       models: [],
       consecutiveFailures: 0,
@@ -323,13 +331,15 @@ async function routePost(pathname, query, body, res) {
       site.format !== v.format ||
       site.apiKey !== v.apiKey ||
       JSON.stringify(site.modelsConfig) !== JSON.stringify(v.modelsConfig) ||
-      v.dubiasEnabled !== (site.dubiasEnabled !== false);
+      v.dubiasEnabled !== (site.dubiasEnabled !== false) ||
+      v.streamIdleMs !== (Number(site.streamIdleMs) || DEFAULT_STREAM_IDLE_MS);
     site.name = v.name;
     site.baseUrl = v.baseUrl;
     site.format = v.format;
     site.apiKey = v.apiKey;
     site.modelsConfig = v.modelsConfig;
     site.dubiasEnabled = v.dubiasEnabled;
+    site.streamIdleMs = v.streamIdleMs;
     if (changed) {
       site.status = '未檢查';
       site.models = [];

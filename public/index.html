@@ -50,6 +50,9 @@
     <label class="field"><span>深度指紋（dubias）</span>
       <span class="check-row"><input id="f-dubias" type="checkbox"> 站台恢復時執行 dubias 深度指紋</span>
     </label>
+    <label class="field"><span>串流閒置逾時（秒，預設 15）</span>
+      <input id="f-idle" name="streamIdleSec" type="number" min="1" max="300" step="1" inputmode="numeric" placeholder="15">
+    </label>
     <p class="form-error" id="f-error" role="alert"></p>
     <div class="sheet-actions">
       <button type="button" class="ghost" id="siteCancel">取消</button>
