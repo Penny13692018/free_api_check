@@ -1,4 +1,5 @@
 import http from 'node:http';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,9 +11,32 @@ import { createTelegram } from './lib/telegram.js';
 import { hhmm, uid, parseModels } from './lib/util.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+function loadDotEnv() {
+  try {
+    const text = fs.readFileSync(path.join(__dirname, '.env'), 'utf8');
+    for (const line of text.split(/\r?\n/)) {
+      const m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/);
+      if (!m || process.env[m[1]] !== undefined) continue;
+      let value = m[2];
+      if (value.length >= 2 && ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'")))) {
+        value = value.slice(1, -1);
+      }
+      if (value) process.env[m[1]] = value;
+    }
+  } catch {
+    // .env is optional.
+  }
+}
+loadDotEnv();
+
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || '127.0.0.1';
+const ACCESS_TOKEN = (process.env.ACCESS_TOKEN || '').trim();
+const AUTH_ENABLED = ACCESS_TOKEN.length > 0;
+const SESSION_COOKIE = 'obs_session';
+const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
 const ANNOUNCE_TTL_MS = 15 * 60 * 1000;
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -138,10 +162,83 @@ function currentState() {
   if (state.demo) {
     return {
       ...demo,
+      authEnabled: AUTH_ENABLED,
       announcements: (demo.announcements || []).filter((a) => a.expiresAt > Date.now()),
     };
   }
-  return realState();
+  return { ...realState(), authEnabled: AUTH_ENABLED };
+}
+
+/* ---------- access protection ---------- */
+
+const loginFails = new Map();
+
+function safeEqual(a, b) {
+  const x = Buffer.from(String(a));
+  const y = Buffer.from(String(b));
+  return x.length === y.length && crypto.timingSafeEqual(x, y);
+}
+
+function signSession(exp) {
+  return crypto.createHmac('sha256', ACCESS_TOKEN).update(`obs-session:${exp}`).digest('hex');
+}
+
+function isSecureRequest(req) {
+  return req.headers['x-forwarded-proto'] === 'https' || !!req.socket.encrypted;
+}
+
+function sessionCookie(req) {
+  const exp = Date.now() + SESSION_MS;
+  const value = `${exp}.${signSession(exp)}`;
+  return `${SESSION_COOKIE}=${encodeURIComponent(value)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${Math.floor(SESSION_MS / 1000)}${isSecureRequest(req) ? '; Secure' : ''}`;
+}
+
+function clearSessionCookie(req) {
+  return `${SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${isSecureRequest(req) ? '; Secure' : ''}`;
+}
+
+function isAuthed(req) {
+  if (!AUTH_ENABLED) return true;
+  const header = req.headers.cookie || '';
+  const match = header.match(new RegExp(`(?:^|;\\s*)${SESSION_COOKIE}=([^;]+)`));
+  if (!match) return false;
+  const raw = decodeURIComponent(match[1]);
+  const dot = raw.indexOf('.');
+  if (dot < 1) return false;
+  const exp = Number(raw.slice(0, dot));
+  if (!Number.isFinite(exp) || exp <= Date.now()) return false;
+  return safeEqual(raw.slice(dot + 1), signSession(exp));
+}
+
+function loginBlocked(ip) {
+  const entry = loginFails.get(ip);
+  if (!entry) return false;
+  if (entry.resetAt <= Date.now()) {
+    loginFails.delete(ip);
+    return false;
+  }
+  return entry.count >= 20;
+}
+
+function recordLoginFail(ip) {
+  const now = Date.now();
+  const entry = loginFails.get(ip);
+  if (!entry || entry.resetAt <= now) loginFails.set(ip, { count: 1, resetAt: now + 10 * 60 * 1000 });
+  else entry.count += 1;
+}
+
+async function handleLogin(req, res) {
+  const ip = req.socket.remoteAddress || 'unknown';
+  if (loginBlocked(ip)) return json(res, 429, { error: '嘗試次數太多，請 10 分鐘後再試' });
+  const body = await readJson(req);
+  if (body === null) return json(res, 400, { error: '請求格式錯誤' });
+  if (!safeEqual(body.token ?? '', ACCESS_TOKEN)) {
+    recordLoginFail(ip);
+    return json(res, 401, { error: 'Token 不正確' });
+  }
+  loginFails.delete(ip);
+  res.setHeader('set-cookie', sessionCookie(req));
+  return json(res, 200, { ok: true });
 }
 
 function json(res, status, data) {
@@ -370,6 +467,31 @@ function deleteSite(id, res) {
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
+    if (AUTH_ENABLED) {
+      if (req.method === 'POST' && url.pathname === '/api/login') return await handleLogin(req, res);
+      if (req.method === 'POST' && url.pathname === '/api/logout') {
+        res.setHeader('set-cookie', clearSessionCookie(req));
+        return json(res, 200, { ok: true });
+      }
+      const isLoginPage = url.pathname === '/login' || url.pathname === '/login.html';
+      if (!isAuthed(req)) {
+        if ((req.method === 'GET' || req.method === 'HEAD') && isLoginPage) {
+          return serveStatic('/login.html', req, res);
+        }
+        if (url.pathname.startsWith('/api/')) {
+          return json(res, 401, { error: '請先登入' });
+        }
+        const next = encodeURIComponent(url.pathname + url.search);
+        res.writeHead(302, { location: `/login?next=${next}`, 'cache-control': 'no-store' });
+        res.end();
+        return;
+      }
+      if ((req.method === 'GET' || req.method === 'HEAD') && isLoginPage) {
+        res.writeHead(302, { location: '/', 'cache-control': 'no-store' });
+        res.end();
+        return;
+      }
+    }
     if (req.method === 'GET' && url.pathname === '/api/state') {
       return json(res, 200, currentState());
     }
@@ -411,4 +533,5 @@ if (!state.demo && state.sites.length) {
 
 server.listen(PORT, HOST, () => {
   console.log(`公益站觀測 started: http://${HOST}:${PORT}`);
+  console.log(AUTH_ENABLED ? '存取保護：已啟用（ACCESS_TOKEN）' : '存取保護：未啟用（未設定 ACCESS_TOKEN）');
 });

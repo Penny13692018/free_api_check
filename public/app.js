@@ -19,6 +19,12 @@ async function api(path, { method = 'GET', body } = {}) {
     body: body ? JSON.stringify(body) : undefined,
   });
   const data = await res.json().catch(() => ({}));
+  if (res.status === 401) {
+    if (location.pathname !== '/login') {
+      location.href = `/login?next=${encodeURIComponent(location.pathname + location.search)}`;
+    }
+    throw new Error(data.error || '請先登入');
+  }
   if (!res.ok) throw new Error(data.error || '操作失敗');
   return data;
 }
@@ -194,7 +200,10 @@ function render() {
   $('#main').innerHTML = html;
 
   const footer = $('#footer');
-  footer.innerHTML = `${state.demo ? '<span>示範資料</span><span class="sep" aria-hidden="true">·</span>' : ''}<a class="linkbtn" href="/help.html">說明</a><span class="sep" aria-hidden="true">·</span><button type="button" class="linkbtn" id="settingsBtn">設定</button>`;
+  const authLink = state.authEnabled
+    ? '<span class="sep" aria-hidden="true">·</span><button type="button" class="linkbtn" id="logoutBtn">登出</button>'
+    : '';
+  footer.innerHTML = `${state.demo ? '<span>示範資料</span><span class="sep" aria-hidden="true">·</span>' : ''}<a class="linkbtn" href="/help.html">說明</a><span class="sep" aria-hidden="true">·</span><button type="button" class="linkbtn" id="settingsBtn">設定</button>${authLink}`;
 }
 
 function applyState(next) {
@@ -321,8 +330,16 @@ $('#siteDelete').addEventListener('click', async () => {
 
 /* ---------- settings dialog ---------- */
 
-document.addEventListener('click', (e) => {
+document.addEventListener('click', async (e) => {
   if (e.target && e.target.id === 'settingsBtn') openSettings();
+  if (e.target && e.target.id === 'logoutBtn') {
+    try {
+      await api('/api/logout', { method: 'POST', body: {} });
+    } catch {
+      // Cookie may already be gone; go to login page anyway.
+    }
+    location.href = '/login';
+  }
 });
 
 function openSettings() {
