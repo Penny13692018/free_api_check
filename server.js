@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadState, saveState } from './lib/store.js';
 import { FORMATS, DEFAULT_STREAM_IDLE_MS, STREAM_IDLE_MIN_MS, STREAM_IDLE_MAX_MS } from './lib/protocols.js';
-import { runCycle, acknowledge } from './lib/checker.js';
+import { runCycle, acknowledge, cancelSiteCheck } from './lib/checker.js';
 import { createDemo } from './lib/demo.js';
 import { createTelegram } from './lib/telegram.js';
 import { hhmm, uid, parseModels } from './lib/util.js';
@@ -51,6 +51,7 @@ const MIME = {
 const state = loadState();
 let demo = createDemo();
 let cycleRunning = false;
+let checkAfterCycle = false;
 let timer = null;
 
 const save = async () => {
@@ -86,11 +87,12 @@ async function sendRecover(ev) {
 }
 
 async function runNow() {
-  if (cycleRunning || state.demo) return;
+  if (cycleRunning || state.demo || !hasActiveSites()) return;
   cycleRunning = true;
   try {
     const events = await runCycle(state, save);
     for (const ev of events) {
+      if (state.demo || ev.site.paused || !state.sites.includes(ev.site)) continue;
       if (ev.type === 'alert') await sendAlert(ev.site);
       else if (ev.type === 'recover') await sendRecover(ev);
     }
@@ -98,14 +100,22 @@ async function runNow() {
     console.error('check cycle failed:', err?.message || err);
   } finally {
     cycleRunning = false;
+    if (checkAfterCycle) {
+      checkAfterCycle = false;
+      state.nextCheckAt = hasActiveSites() && !state.demo ? Date.now() : null;
+    }
     saveState(state);
   }
+}
+
+function hasActiveSites() {
+  return state.sites.some((site) => !site.paused);
 }
 
 function armTimer(delay) {
   if (timer) clearTimeout(timer);
   timer = null;
-  if (state.demo || !state.sites.length) return;
+  if (state.demo || !hasActiveSites()) return;
   timer = setTimeout(async () => {
     timer = null;
     await runNow();
@@ -125,7 +135,7 @@ function realState() {
     demo: false,
     checking: cycleRunning,
     lastCheckLabel: state.lastCheckAt ? hhmm(state.lastCheckAt) : null,
-    nextCheckLabel: state.nextCheckAt ? hhmm(state.nextCheckAt) : null,
+    nextCheckLabel: hasActiveSites() && state.nextCheckAt ? hhmm(state.nextCheckAt) : null,
     announcements: (state.announcements || [])
       .filter((a) => a.expiresAt > Date.now())
       .map((a) => ({ id: a.id, siteId: a.siteId, text: a.text, at: a.at })),
@@ -142,6 +152,7 @@ function realState() {
       dubiasEnabled: s.dubiasEnabled !== false,
       streamIdleMs: Number(s.streamIdleMs) > 0 ? Number(s.streamIdleMs) : DEFAULT_STREAM_IDLE_MS,
       modelsConfig: s.modelsConfig || [],
+      paused: s.paused === true,
       status: s.status || '未檢查',
       downSince: s.downSince || null,
       ackedAt: s.ackedAt || null,
@@ -404,7 +415,7 @@ async function routePost(pathname, query, body, res) {
     return json(res, 201, currentState());
   }
 
-  const m = pathname.match(/^\/api\/sites\/([^/]+)(?:\/(ack))?$/);
+  const m = pathname.match(/^\/api\/sites\/([^/]+)(?:\/(ack|monitoring))?$/);
   if (m) {
     const id = decodeURIComponent(m[1]);
     if (m[2] === 'ack') {
@@ -416,8 +427,29 @@ async function routePost(pathname, query, body, res) {
       if (!ok) return json(res, 409, { error: '這個站台現在不需要確認', state: currentState() });
       return json(res, 200, currentState());
     }
+    if (m[2] === 'monitoring' && state.demo) return json(res, 409, { error: '示範站台不會連網監控' });
     const site = state.sites.find((s) => s.id === id);
     if (!site) return json(res, 404, { error: '找不到這個站台' });
+    if (m[2] === 'monitoring') {
+      if (typeof body.paused !== 'boolean') return json(res, 400, { error: '請指定是否暫停監控' });
+      const wasActive = hasActiveSites();
+      site.paused = body.paused;
+      if (site.paused) cancelSiteCheck(site);
+      if (site.paused && site.status === '恢復中（指紋測試）') {
+        site.status = site.ackedAt ? '不可用（已確認）' : '不可用（未確認）';
+      }
+      if (!hasActiveSites()) {
+        if (timer) clearTimeout(timer);
+        timer = null;
+        state.nextCheckAt = null;
+      }
+      saveState(state);
+      if (!wasActive && !site.paused) {
+        if (cycleRunning) checkAfterCycle = true;
+        else triggerNow();
+      }
+      return json(res, 200, currentState());
+    }
     if (body.__method === 'DELETE' || m[2] === 'delete') {
       return deleteSite(id, res);
     }
@@ -448,7 +480,7 @@ async function routePost(pathname, query, body, res) {
       site.lastCheckedAt = null;
     }
     saveState(state);
-    if (changed) triggerNow();
+    if (changed && !site.paused) triggerNow();
     return json(res, 200, currentState());
   }
 

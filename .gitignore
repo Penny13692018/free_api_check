@@ -3,3 +3,4 @@ data/state.json
 data/lmfpd-cache.bin
 .DS_Store
 .env
+local_router/

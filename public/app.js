@@ -42,6 +42,7 @@ function coinClass(status) {
 }
 
 function sublineFor(site) {
+  if (site.paused) return site.checkedAtLabel ? `已暫停 · 上次檢查 ${site.checkedAtLabel}` : '已暫停';
   const s = site.status;
   if (s === '可用') {
     const n = (site.models || []).filter((m) => m.status === '可用').length;
@@ -102,11 +103,16 @@ function modelsHtml(site) {
   return `${fpNote}${shared}${rows}`;
 }
 
+function monitoringButton(site) {
+  if (state.demo) return '';
+  return `<button type="button" class="linkbtn" data-act="monitoring" data-id="${esc(site.id)}" data-paused="${!site.paused}">${site.paused ? '啟用' : '暫停'}</button>`;
+}
+
 function itemHtml(site) {
   const open = expanded.has(site.id);
   return `<div class="site">
     <button type="button" class="item" data-act="toggle" data-id="${esc(site.id)}" aria-expanded="${open}">
-      <span class="coin ${coinClass(site.status)}${open ? ' ring' : ''}" aria-hidden="true">${esc(coinChar(site.name))}</span>
+      <span class="coin ${coinClass(site.paused ? '未檢查' : site.status)}${open ? ' ring' : ''}" aria-hidden="true">${esc(coinChar(site.name))}</span>
       <span class="who"><b>${esc(site.name)}</b><span>${esc(sublineFor(site))}</span></span>
       <svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
@@ -116,7 +122,8 @@ function itemHtml(site) {
       ${modelsHtml(site)}
       <div class="actions">
         <button type="button" class="linkbtn" data-act="edit" data-id="${esc(site.id)}">編輯</button>
-        <button type="button" class="linkbtn" data-act="check">立即檢查</button>
+        ${site.paused ? '' : '<button type="button" class="linkbtn" data-act="check">立即檢查</button>'}
+        ${monitoringButton(site)}
         <button type="button" class="linkbtn danger-text" data-act="delete" data-id="${esc(site.id)}">刪除</button>
       </div>
     </div>`
@@ -145,10 +152,10 @@ function renderSubline(sites) {
 function render() {
   if (!state) return;
   const sites = state.sites || [];
-  const unacked = sites.filter((s) => s.status === UNCONFIRMED);
-  const confirmed = sites.filter((s) => s.status === CONFIRMED);
+  const unacked = sites.filter((s) => !s.paused && s.status === UNCONFIRMED);
+  const confirmed = sites.filter((s) => !s.paused && s.status === CONFIRMED);
   const others = sites
-    .filter((s) => s.status !== UNCONFIRMED && s.status !== CONFIRMED)
+    .filter((s) => s.paused || (s.status !== UNCONFIRMED && s.status !== CONFIRMED))
     .sort((a, b) => {
       const rank = { 可用: 0, [RECOVERING]: 1, 未檢查: 2 };
       const d = (rank[a.status] ?? 3) - (rank[b.status] ?? 3);
@@ -174,6 +181,7 @@ function render() {
           <span class="who"><b>${esc(s.name)}</b><span>${esc(sublineFor(s))}</span></span>
         </div>
         <button type="button" class="btn" data-act="ack" data-id="${esc(s.id)}">確認不可用</button>
+        ${monitoringButton(s)}
       </section>`,
         )
         .join('')}</div>`;
@@ -392,7 +400,7 @@ $('#s-check').addEventListener('click', async () => {
   }
   try {
     await api('/api/check', { method: 'POST' });
-    toast('正在檢查全部站台…');
+    toast('正在檢查啟用中的站台…');
     setTimeout(() => refresh(), 800);
   } catch (err) {
     toast(err.message || '無法開始檢查');
@@ -462,6 +470,20 @@ $('#main').addEventListener('click', async (e) => {
     }
     return;
   }
+  if (act === 'monitoring') {
+    const paused = btn.dataset.paused === 'true';
+    btn.disabled = true;
+    try {
+      const next = await api(`/api/sites/${encodeURIComponent(id)}/monitoring`, { method: 'POST', body: { paused } });
+      lastSig = JSON.stringify(next);
+      applyState(next);
+      toast(paused ? '已暫停監控' : '已啟用監控');
+    } catch (err) {
+      btn.disabled = false;
+      toast(err.message || '無法變更監控狀態');
+    }
+    return;
+  }
   if (act === 'edit') {
     openSiteDialog('edit', id);
     return;
@@ -473,7 +495,7 @@ $('#main').addEventListener('click', async (e) => {
     }
     try {
       await api('/api/check', { method: 'POST' });
-      toast('正在檢查全部站台…');
+      toast('正在檢查啟用中的站台…');
       setTimeout(() => refresh(), 800);
     } catch (err) {
       toast(err.message || '無法開始檢查');
